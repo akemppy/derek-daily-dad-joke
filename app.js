@@ -1,10 +1,14 @@
 import { JOKES } from './jokes.js';
 
 const dateEl = document.getElementById('date-line');
+const dateLabelEl = document.getElementById('date-label');
 const setupEl = document.getElementById('setup');
 const punchEl = document.getElementById('punchline');
 const replayBtn = document.getElementById('replay');
 const tapGate = document.getElementById('tap-gate');
+const prevBtn = document.getElementById('prev-day');
+const nextBtn = document.getElementById('next-day');
+const dateBadge = document.querySelector('.date-badge');
 const TTS_KEY = 'derek-daily-dad-joke-tts';
 
 function localDateKey(d) {
@@ -13,6 +17,17 @@ function localDateKey(d) {
   var m = String(d.getMonth() + 1).padStart(2, '0');
   var day = String(d.getDate()).padStart(2, '0');
   return y + '-' + m + '-' + day;
+}
+
+function dateFromKey(key) {
+  var parts = key.split('-');
+  return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+}
+
+function shiftDateKey(key, days) {
+  var d = dateFromKey(key);
+  d.setDate(d.getDate() + days);
+  return localDateKey(d);
 }
 
 function hashDate(key) {
@@ -24,8 +39,8 @@ function hashDate(key) {
   return h >>> 0;
 }
 
-function jokeForToday() {
-  var key = localDateKey();
+function jokeForDate(key) {
+  key = key || localDateKey();
   var index = hashDate(key) % JOKES.length;
   return { key: key, index: index, joke: JOKES[index] };
 }
@@ -40,13 +55,39 @@ function formatDate(d) {
   });
 }
 
+var selectedKey = localDateKey();
+
+function viewingToday() {
+  return selectedKey === localDateKey();
+}
+
 function render() {
-  var picked = jokeForToday();
+  var picked = jokeForDate(selectedKey);
+  var today = viewingToday();
   dateEl.dateTime = picked.key;
-  dateEl.textContent = formatDate();
+  dateEl.textContent = formatDate(dateFromKey(selectedKey));
+  dateLabelEl.textContent = today ? "Today's Date" : "This Day's Joke";
+  dateBadge.classList.toggle('past', !today);
   setupEl.textContent = picked.joke.setup;
   punchEl.textContent = picked.joke.punchline;
+  nextBtn.disabled = today;
+  replayBtn.setAttribute(
+    'aria-label',
+    today
+      ? "Replay today's dad joke in a deadpan voice"
+      : "Replay this day's dad joke in a deadpan voice"
+  );
 }
+
+function stepDay(delta) {
+  var candidate = shiftDateKey(selectedKey, delta);
+  if (delta > 0 && candidate > localDateKey()) return;
+  if (candidate === selectedKey) return;
+  selectedKey = candidate;
+  render();
+  if (alreadyUnlocked() && window.speechSynthesis) speakSelected();
+}
+
 function blandestVoice() {
   var voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
   if (!voices.length) return null;
@@ -79,9 +120,9 @@ function applyDeadpan(utterance, voice) {
 }
 var speaking = false;
 
-function speakToday() {
+function speakSelected() {
   if (!window.speechSynthesis) return false;
-  var joke = jokeForToday().joke;
+  var joke = jokeForDate(selectedKey).joke;
   var voice = blandestVoice();
   speechSynthesis.cancel();
   var setup = new SpeechSynthesisUtterance(joke.setup);
@@ -118,7 +159,7 @@ function showGate() { tapGate.hidden = false; }
 function unlockAndSpeak() {
   try { sessionStorage.setItem(TTS_KEY, '1'); } catch (e) {}
   hideGate();
-  speakToday();
+  speakSelected();
 }
 
 function alreadyUnlocked() {
@@ -126,9 +167,9 @@ function alreadyUnlocked() {
 }
 function tryAutoSpeak() {
   if (!window.speechSynthesis) { hideGate(); return; }
-  if (alreadyUnlocked()) { hideGate(); speakToday(); return; }
+  if (alreadyUnlocked()) { hideGate(); speakSelected(); return; }
   var started = false;
-  var joke = jokeForToday().joke;
+  var joke = jokeForDate(selectedKey).joke;
   var voice = blandestVoice();
   var probe = new SpeechSynthesisUtterance(joke.setup);
   applyDeadpan(probe, voice);
@@ -162,16 +203,40 @@ function msUntilLocalMidnight() {
 }
 
 function armMidnightSwap() {
+  var armedFor = localDateKey();
   window.setTimeout(function () {
-    if (speaking) speechSynthesis.cancel();
-    render();
-    if (alreadyUnlocked() && window.speechSynthesis) speakToday();
+    var newToday = localDateKey();
+    if (newToday === armedFor) {
+      armMidnightSwap();
+      return;
+    }
+    if (selectedKey === armedFor) {
+      if (speaking) speechSynthesis.cancel();
+      selectedKey = newToday;
+      render();
+      if (alreadyUnlocked() && window.speechSynthesis) speakSelected();
+    }
     armMidnightSwap();
   }, msUntilLocalMidnight());
 }
 
+prevBtn.addEventListener('click', function () { stepDay(-1); });
+nextBtn.addEventListener('click', function () { stepDay(1); });
 replayBtn.addEventListener('click', function () { unlockAndSpeak(); });
 tapGate.addEventListener('click', function () { unlockAndSpeak(); });
+
+document.addEventListener('keydown', function (e) {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'ArrowLeft') {
+    e.preventDefault();
+    stepDay(-1);
+  } else if (e.key === 'ArrowRight') {
+    if (!viewingToday()) {
+      e.preventDefault();
+      stepDay(1);
+    }
+  }
+});
 
 render();
 armMidnightSwap();

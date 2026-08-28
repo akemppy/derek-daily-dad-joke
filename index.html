@@ -26,9 +26,17 @@
 
   <main>
     <article class="plaque" aria-live="polite">
-      <div class="date-badge">
-        <span class="date-label">Today's Date</span>
-        <time id="date-line" datetime=""></time>
+      <div class="date-nav">
+        <button type="button" class="day-nav" id="prev-day" aria-label="Older joke, previous day">
+          <span aria-hidden="true">←</span> Older
+        </button>
+        <div class="date-badge">
+          <span class="date-label" id="date-label">Today's Date</span>
+          <time id="date-line" datetime=""></time>
+        </div>
+        <button type="button" class="day-nav" id="next-day" aria-label="Newer joke, next day" disabled>
+          Newer <span aria-hidden="true">→</span>
+        </button>
       </div>
 
       <p class="field-label">The Setup</p>
