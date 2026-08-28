@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Derek's Daily Dad Joke — one deterministic, groan-worthy dad joke per local calendar day. Dedicated to Derek.">
+  <title>Derek's Daily Dad Joke</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect fill='%231b365d' width='64' height='64' rx='8'/%3E%3Cpath fill='%23c4b581' d='M10 30c8-10 16-6 22 0 6-6 14-10 22 0-8 8-16 6-22 0-6 6-14 8-22 0z'/%3E%3Ccircle fill='%23c4b581' cx='32' cy='42' r='4'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="wood" aria-hidden="true"></div>
+
+  <div class="clip-rail" aria-hidden="true">
+    <svg class="clip" viewBox="0 0 80 48" role="img"><path d="M8 28c10-14 22-8 32 0 10-8 22-14 32 0-10 10-22 6-32 0-10 6-22 10-32 0z"/></svg>
+    <svg class="clip mug" viewBox="0 0 64 48" role="img"><rect x="8" y="10" width="36" height="30" rx="3"/><path d="M44 16h8a8 8 0 010 16h-8" fill="none" stroke="currentColor" stroke-width="4"/><path d="M16 6c2 4 6 4 8 0" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    <svg class="clip" viewBox="0 0 48 56" role="img"><path d="M18 4h12v10H18z"/><path d="M10 14h28l-4 38H14z"/><path d="M22 22h4v20h-4z" fill="#c4b581"/></svg>
+    <svg class="clip" viewBox="0 0 64 48" role="img"><circle cx="14" cy="24" r="8"/><circle cx="32" cy="24" r="8"/><circle cx="50" cy="24" r="8"/><path d="M6 24h52" stroke-width="3"/></svg>
+  </div>
+
+  <header class="masthead">
+    <p class="eyebrow">OFFICIAL • FAMILY-FRIENDLY • ONE A DAY</p>
+    <h1>Derek's Daily Dad Joke</h1>
+    <p class="dedication">Dedicated to Derek. Same joke all day. A new one at local midnight. Groan accordingly.</p>
+  </header>
+
+  <main>
+    <article class="plaque" aria-live="polite">
+      <div class="date-badge">
+        <span class="date-label">Today's Date</span>
+        <time id="date-line" datetime=""></time>
+      </div>
+
+      <p class="field-label">The Setup</p>
+      <p class="setup" id="setup"></p>
+
+      <hr class="dad-rule">
+
+      <p class="field-label">The Punchline</p>
+      <p class="punchline" id="punchline"></p>
+
+      <button type="button" class="replay" id="replay" aria-label="Replay today's dad joke in a deadpan voice">
+        <span class="replay-icon" aria-hidden="true">▶</span>
+        Replay, deadpan
+      </button>
+    </article>
+  </main>
+
+  <footer class="tiny">Made for Derek.</footer>
+
+  <button type="button" class="tap-gate" id="tap-gate" hidden>
+    <span class="tap-gate-inner">
+      TAP ANYWHERE
+      <small>to hear today's dad joke</small>
+    </span>
+  </button>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
